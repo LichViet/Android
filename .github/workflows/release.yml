@@ -1,0 +1,234 @@
+name: Release on Tag
+
+on:
+  push:
+    tags:
+      - 'v*'  # Trigger on version tags like v1.0.0, v2.1.3, etc.
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2 -Dkotlin.incremental=false
+  GRADLE_USER_HOME: ${{ github.workspace }}/.gradle
+
+jobs:
+  release:
+    name: Build and Release APK
+    runs-on: ubuntu-latest
+    
+    permissions:
+      contents: write  # Required for creating releases
+      
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0  # Fetch all history for proper versioning
+    
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'  # Required for Android Gradle Plugin 8.12.0
+        distribution: 'temurin'
+        
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v3
+      with:
+        gradle-home-cache-cleanup: true
+        
+    - name: Cache Android SDK
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.android/sdk
+          ~/.android/avd
+        key: android-sdk-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+        restore-keys: |
+          android-sdk-${{ runner.os }}-
+          
+    - name: Extract tag name
+      id: tag
+      run: echo "TAG_NAME=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+      
+    - name: Extract version from tag
+      id: version
+      run: |
+        # Remove 'v' prefix if present and extract version
+        VERSION=${GITHUB_REF#refs/tags/v}
+        VERSION=${VERSION#refs/tags/}
+        echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
+        echo "Version: $VERSION"
+        
+    - name: Calculate version code
+      id: version_code
+      run: |
+        # Get current version code from build.gradle.kts
+        CURRENT_VERSION_CODE=$(grep -o 'versionCode = [0-9]*' app/build.gradle.kts | grep -o '[0-9]*')
+        
+        # Calculate new version code based on tag
+        # Extract major, minor, patch from version (e.g., 1.2.3 -> 10203)
+        IFS='.' read -ra VERSION_PARTS <<< "${{ steps.version.outputs.VERSION }}"
+        MAJOR=${VERSION_PARTS[0]:-0}
+        MINOR=${VERSION_PARTS[1]:-0}
+        PATCH=${VERSION_PARTS[2]:-0}
+        
+        # Calculate version code: major*10000 + minor*100 + patch
+        NEW_VERSION_CODE=$((MAJOR * 10000 + MINOR * 100 + PATCH))
+        
+        # Ensure version code is always increasing
+        if [ $NEW_VERSION_CODE -le $CURRENT_VERSION_CODE ]; then
+          NEW_VERSION_CODE=$((CURRENT_VERSION_CODE + 1))
+        fi
+        
+        echo "VERSION_CODE=$NEW_VERSION_CODE" >> $GITHUB_OUTPUT
+        echo "Current version code: $CURRENT_VERSION_CODE"
+        echo "New version code: $NEW_VERSION_CODE"
+        
+    - name: Update version in build.gradle.kts
+      run: |
+        # Update versionName in build.gradle.kts
+        sed -i "s/versionName = \".*\"/versionName = \"${{ steps.version.outputs.VERSION }}\"/" app/build.gradle.kts
+        
+        # Update versionCode
+        sed -i "s/versionCode = [0-9]*/versionCode = ${{ steps.version_code.outputs.VERSION_CODE }}/" app/build.gradle.kts
+        
+        echo "Updated versionName to ${{ steps.version.outputs.VERSION }}"
+        echo "Updated versionCode to ${{ steps.version_code.outputs.VERSION_CODE }}"
+        
+    - name: Make gradlew executable
+      run: chmod +x ./gradlew
+      
+    - name: Clean project
+      run: ./gradlew clean
+      
+    - name: Build Debug APK
+      run: ./gradlew assembleDebug
+      
+    - name: Build Release APK
+      run: ./gradlew assembleRelease
+      
+    - name: Check if keystore secrets are available
+      id: check_keystore
+      run: |
+        if [ -n "${{ secrets.KEYSTORE_FILE }}" ]; then
+          echo "keystore_available=true" >> $GITHUB_OUTPUT
+        else
+          echo "keystore_available=false" >> $GITHUB_OUTPUT
+        fi
+        
+    - name: Sign Release APK (if keystore secrets are available)
+      if: steps.check_keystore.outputs.keystore_available == 'true'
+      run: |
+        echo "Signing APK..."
+        # Decode keystore from base64
+        echo "$KEYSTORE_FILE" | base64 -d > keystore.jks
+        
+        # Find the latest build tools version
+        BUILD_TOOLS_DIR="$ANDROID_HOME/build-tools"
+        LATEST_BUILD_TOOLS=$(ls "$BUILD_TOOLS_DIR" | sort -V | tail -1)
+        
+        # Sign the APK
+        "$BUILD_TOOLS_DIR/$LATEST_BUILD_TOOLS/apksigner" sign \
+          --ks keystore.jks \
+          --ks-key-alias "$KEYSTORE_ALIAS" \
+          --ks-pass pass:"$KEYSTORE_PASSWORD" \
+          --key-pass pass:"$KEY_PASSWORD" \
+          --out app/build/outputs/apk/release/app-release-signed.apk \
+          app/build/outputs/apk/release/app-release-unsigned.apk
+          
+        # Clean up keystore file
+        rm keystore.jks
+      env:
+        KEYSTORE_FILE: ${{ secrets.KEYSTORE_FILE }}
+        KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
+        KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        
+    - name: Rename APK files
+      run: |
+        cd app/build/outputs/apk
+        
+        # Rename debug APK
+        if [ -f "debug/app-debug.apk" ]; then
+          mv debug/app-debug.apk debug/lich-viet-android-${{ steps.version.outputs.VERSION }}-debug.apk
+          echo "Debug APK renamed successfully"
+        else
+          echo "Warning: Debug APK not found"
+        fi
+        
+        # Rename release APK (signed if available, otherwise unsigned)
+        if [ -f "release/app-release-signed.apk" ]; then
+          mv release/app-release-signed.apk release/lich-viet-android-${{ steps.version.outputs.VERSION }}-release.apk
+          echo "Signed release APK renamed successfully"
+        elif [ -f "release/app-release-unsigned.apk" ]; then
+          mv release/app-release-unsigned.apk release/lich-viet-android-${{ steps.version.outputs.VERSION }}-release-unsigned.apk
+          echo "Unsigned release APK renamed successfully"
+        else
+          echo "Error: No release APK found"
+          exit 1
+        fi
+        
+    - name: Generate changelog
+      id: changelog
+      run: |
+        # Get commits since last tag
+        LAST_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || echo "")
+        if [ -n "$LAST_TAG" ]; then
+          CHANGELOG=$(git log --pretty=format:"- %s" $LAST_TAG..HEAD)
+        else
+          CHANGELOG=$(git log --pretty=format:"- %s" --max-count=10)
+        fi
+        
+        # If changelog is empty, add a default message
+        if [ -z "$CHANGELOG" ]; then
+          CHANGELOG="- Initial release"
+        fi
+        
+        # Save changelog to file (handle multiline)
+        echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
+        echo "$CHANGELOG" >> $GITHUB_OUTPUT
+        echo "EOF" >> $GITHUB_OUTPUT
+        
+    - name: Create Release
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: ${{ steps.tag.outputs.TAG_NAME }}
+        name: Lich Viet ${{ steps.version.outputs.VERSION }}
+        body: |
+          ## Lich Viet ${{ steps.version.outputs.VERSION }}
+          
+          ### Changes in this release:
+          ${{ steps.changelog.outputs.CHANGELOG }}
+          
+          ### Downloads:
+          - **lich-viet-android-${{ steps.version.outputs.VERSION }}-release.apk**: Production ready APK (signed if keystore configured)
+          - **lich-viet-android-${{ steps.version.outputs.VERSION }}-debug.apk**: Debug version for testing
+          
+          ### Installation:
+          1. Download the appropriate APK file
+          2. Enable "Install from unknown sources" in your Android settings
+          3. Install the APK file
+          
+          ---
+          
+          Built with ❤️ for Vietnamese users
+        files: |
+          app/build/outputs/apk/debug/lich-viet-android-${{ steps.version.outputs.VERSION }}-debug.apk
+          app/build/outputs/apk/release/lich-viet-android-${{ steps.version.outputs.VERSION }}-release*.apk
+        draft: false
+        prerelease: false
+        generate_release_notes: true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        
+    - name: Upload Debug APK as Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: lich-viet-android-${{ steps.version.outputs.VERSION }}-debug
+        path: app/build/outputs/apk/debug/lich-viet-android-${{ steps.version.outputs.VERSION }}-debug.apk
+        retention-days: 30
+        
+    - name: Upload Release APK as Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: lich-viet-android-${{ steps.version.outputs.VERSION }}-release
+        path: app/build/outputs/apk/release/lich-viet-android-${{ steps.version.outputs.VERSION }}-release*.apk
+        retention-days: 90

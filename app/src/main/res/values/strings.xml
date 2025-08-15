@@ -1,0 +1,147 @@
+<resources>
+    <string name="app_name">Lịch Việt Nam</string>
+    <string name="month_widget_description">Widget xem lịch tháng</string>
+    <string name="week_widget_description">Widget xem lịch tuần</string>
+    <string name="date_widget_description">Widget hiển thị ngày hiện tại</string>
+    <string name="lunar_date_widget_description">Widget hiển thị ngày âm lịch hiện tại</string>
+    <string name="calendar_icon_widget_description">Widget biểu tượng lịch hiển thị ngày hiện tại</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Cài đặt</string>
+    <string name="back">Quay lại</string>
+
+    <string name="theme_title">Giao diện</string>
+    <string name="theme_light">Sáng</string>
+    <string name="theme_dark">Tối</string>
+    <string name="theme_system">Theo hệ thống</string>
+    <string name="leading_zero_title">Thêm số 0 đằng trước</string>
+    <string name="leading_zero_on">Bật (07/2025)</string>
+    <string name="leading_zero_off">Tắt (7/2025)</string>
+    <string name="first_day_of_week_title">Ngày đầu tuần</string>
+    <string name="month_year_format_title">Định dạng Tháng-Năm</string>
+    <string name="day_month_year_format_title">Định dạng Ngày-Tháng-Năm</string>
+    <string name="day_month_format_title">Định dạng Ngày-Tháng</string>
+
+    <!-- Days of week -->
+    <string name="sunday">Chủ Nhật</string>
+    <string name="monday">Thứ Hai</string>
+
+    <!-- Calendar Screen -->
+    <string name="app_title">Lịch Việt Nam</string>
+    <string name="settings_action">Cài đặt</string>
+    <string name="today_action">Hôm nay</string>
+    <string name="previous_action">Trước</string>
+    <string name="next_action">Sau</string>
+    <string name="year_title">Năm %d</string>
+    <string name="lunar_calendar_prefix">Âm lịch</string>
+    <string name="solar_calendar_prefix">Dương lịch</string>
+
+    <!-- Navigation tabs -->
+    <string name="week_tab">Tuần</string>
+    <string name="month_tab">Tháng</string>
+    <string name="year_tab">Năm</string>
+    <string name="week_description">Week</string>
+    <string name="month_description">Month</string>
+    <string name="year_description">Year</string>
+
+    <!-- Days of week (short) -->
+    <string name="monday_short">T2</string>
+    <string name="tuesday_short">T3</string>
+    <string name="wednesday_short">T4</string>
+    <string name="thursday_short">T5</string>
+    <string name="friday_short">T6</string>
+    <string name="saturday_short">T7</string>
+    <string name="sunday_short">CN</string>
+
+    <!-- Days of week (full) -->
+    <string name="tuesday">Thứ Ba</string>
+    <string name="wednesday">Thứ Tư</string>
+    <string name="thursday">Thứ Năm</string>
+    <string name="friday">Thứ Sáu</string>
+    <string name="saturday">Thứ Bảy</string>
+
+    <!-- Date format strings -->
+    <string name="month_prefix">Tháng</string>
+    <string name="day_prefix">tháng</string>
+    <string name="year_prefix">năm</string>
+    <string name="leap_month">nhuận</string>
+    <string name="leap_month_prefix">tháng nhuận</string>
+    <string name="short_month_prefix">Th</string>
+    <string name="leap_short_prefix">N</string>
+
+    <!-- Widget text -->
+    <string name="widget_month_title">Tháng %1$d, %2$d</string>
+    <string name="widget_week_title">Tuần %1$s - %2$s</string>
+
+    <!-- Month names -->
+    <string name="month_1">Tháng Một</string>
+    <string name="month_2">Tháng Hai</string>
+    <string name="month_3">Tháng Ba</string>
+    <string name="month_4">Tháng Tư</string>
+    <string name="month_5">Tháng Năm</string>
+    <string name="month_6">Tháng Sáu</string>
+    <string name="month_7">Tháng Bảy</string>
+    <string name="month_8">Tháng Tám</string>
+    <string name="month_9">Tháng Chín</string>
+    <string name="month_10">Tháng Mười</string>
+    <string name="month_11">Tháng Mười Một</string>
+    <string name="month_12">Tháng Mười Hai</string>
+
+    <!-- Short month names -->
+    <string name="month_1_short">Th1</string>
+    <string name="month_2_short">Th2</string>
+    <string name="month_3_short">Th3</string>
+    <string name="month_4_short">Th4</string>
+    <string name="month_5_short">Th5</string>
+    <string name="month_6_short">Th6</string>
+    <string name="month_7_short">Th7</string>
+    <string name="month_8_short">Th8</string>
+    <string name="month_9_short">Th9</string>
+    <string name="month_10_short">Th10</string>
+    <string name="month_11_short">Th11</string>
+    <string name="month_12_short">Th12</string>
+
+    <!-- Lunar months -->
+    <string name="lunar_month_1">Giêng</string>
+    <string name="lunar_month_2">Hai</string>
+    <string name="lunar_month_3">Ba</string>
+    <string name="lunar_month_4">Tư</string>
+    <string name="lunar_month_5">Năm</string>
+    <string name="lunar_month_6">Sáu</string>
+    <string name="lunar_month_7">Bảy</string>
+    <string name="lunar_month_8">Tám</string>
+    <string name="lunar_month_9">Chín</string>
+    <string name="lunar_month_10">Mười</string>
+    <string name="lunar_month_11">Mười Một</string>
+    <string name="lunar_month_12">Chạp</string>
+
+    <!-- Lunar calendar related -->
+    <string name="lunar_calendar_short">ÂL</string>
+    <string name="solar_calendar_short">DL</string>
+
+    <!-- Extended lunar calendar information -->
+    <string name="can_chi_info_title">Can Chi</string>
+    <string name="year_can_chi">Năm</string>
+    <string name="month_can_chi">Tháng</string>
+    <string name="day_can_chi">Ngày</string>
+    <string name="hour_can_chi">Giờ</string>
+    <string name="zodiac_animal">Con giáp</string>
+    <string name="lucky_hours">Giờ tốt</string>
+    <string name="month_length">Số ngày trong tháng</string>
+    <string name="lunar_calendar_detailed">Thông tin âm lịch chi tiết</string>
+    <string name="lunar_phase">Pha Mặt Trăng</string>
+    <string name="lunar_new_moon">Trăng non</string>
+    <string name="lunar_first_quarter">Trăng khuyết thượng</string>
+    <string name="lunar_full_moon">Trăng tròn</string>
+    <string name="lunar_last_quarter">Trăng khuyết hạ</string>
+    <string name="lucky_hours_format">%1$s (%2$02d:00 - %3$02d:00)</string>
+    <string name="days_text">ngày</string>
+
+    <!-- Year Month Picker Dialog -->
+    <string name="select_year_month">Chọn tháng và năm</string>
+    <string name="year">Năm</string>
+    <string name="month">Tháng</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Hủy</string>
+
+</resources>

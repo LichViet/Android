@@ -1,0 +1,114 @@
+{
+  "version": "1.0.0",
+  "lastUpdated": "2025-08-08",
+  "holidays": {
+    "solar": [
+      {
+        "id": "new_year",
+        "name": "Tết Dương lịch",
+        "month": 1,
+        "day": 1,
+        "description": "Ngày đầu tiên của năm mới theo Dương lịch",
+        "color": "#FF0000"
+      },
+      {
+        "id": "reunification_day",
+        "name": "Ngày Giải phóng miền Nam",
+        "month": 4,
+        "day": 30,
+        "description": "Ngày kỷ niệm thống nhất đất nước",
+        "color": "#FF0000"
+      },
+      {
+        "id": "international_labor_day",
+        "name": "Ngày Quốc tế Lao động",
+        "month": 5,
+        "day": 1,
+        "description": "Ngày tôn vinh người lao động trên toàn thế giới",
+        "color": "#FF0000"
+      },
+      {
+        "id": "war_invalids_and_martyrs_day",
+        "name": "Ngày Thương binh Liệt sĩ",
+        "month": 7,
+        "day": 27,
+        "description": "Ngày tri ân thương binh, liệt sĩ và những người có công với cách mạng",
+        "color": "#FFA500"
+      },
+      {
+        "id": "national_day",
+        "name": "Ngày Quốc khánh",
+        "month": 9,
+        "day": 2,
+        "description": "Ngày Quốc khánh nước Cộng hòa Xã hội chủ nghĩa Việt Nam",
+        "color": "#FF0000"
+      },
+      {
+        "id": "vietnamese_womens_day",
+        "name": "Ngày Phụ nữ Việt Nam",
+        "month": 10,
+        "day": 20,
+        "description": "Ngày tôn vinh phụ nữ Việt Nam",
+        "color": "#FFA500"
+      },
+      {
+        "id": "vietnamese_teachers_day",
+        "name": "Ngày Nhà giáo Việt Nam",
+        "month": 11,
+        "day": 20,
+        "description": "Ngày tôn vinh các nhà giáo Việt Nam",
+        "color": "#FFA500"
+      },
+      {
+        "id": "vietnamese_people_army_foundation",
+        "name": "Ngày thành lập Quân đội Nhân dân Việt Nam",
+        "month": 12,
+        "day": 22,
+        "description": "Ngày thành lập Quân đội Nhân dân Việt Nam và Ngày hội Quốc phòng toàn dân",
+        "color": "#FFA500"
+      }
+    ],
+    "lunar": [
+      {
+        "id": "lunar_new_year",
+        "name": "Tết Nguyên đán",
+        "month": 1,
+        "day": 1,
+        "description": "Ngày đầu năm mới theo Âm lịch, dịp lễ quan trọng nhất trong năm",
+        "color": "#FF0000"
+      },
+      {
+        "id": "hung_kings_commemoration",
+        "name": "Giỗ Tổ Hùng Vương",
+        "month": 3,
+        "day": 10,
+        "description": "Ngày tưởng niệm các vua Hùng có công dựng nước",
+        "color": "#FF0000"
+      },
+      {
+        "id": "mid_autumn_festival",
+        "name": "Tết Trung thu",
+        "month": 8,
+        "day": 15,
+        "description": "Ngày Tết truyền thống dành cho thiếu nhi và ngắm trăng",
+        "color": "#FFA500"
+      },
+      {
+        "id": "tet_doan_ngo",
+        "name": "Tết Đoan Ngọ",
+        "month": 5,
+        "day": 5,
+        "description": "Ngày diệt sâu bọ, cầu sức khỏe",
+        "color": "#FFA500"
+      },
+      {
+        "id": "vu_lan_festival",
+        "name": "Lễ Vu Lan",
+        "month": 7,
+        "day": 15,
+        "description": "Ngày lễ báo hiếu cha mẹ và cầu siêu cho tổ tiên",
+        "color": "#FFA500"
+      }
+    ]
+  }
+}
