@@ -28,7 +28,7 @@ object HolidayCache {
             holidayMap.put(date.year, map)
             map
         }
-        return yearMap[date]
+        return yearMap[date]?.takeIf { it.isActive(date) }
     }
     
     /**

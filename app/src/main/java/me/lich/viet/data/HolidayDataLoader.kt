@@ -10,6 +10,7 @@ import kotlinx.serialization.json.Json
 import me.lich.viet.data.models.HolidayFile
 import me.lich.viet.data.models.getLocalizedDescription
 import me.lich.viet.data.models.getLocalizedName
+import me.lich.viet.utils.CalendarUtils
 import me.lich.viet.utils.LunarCalendarConverter
 import java.io.File
 
@@ -20,7 +21,16 @@ data class HolidayInfo(
     val isLunar: Boolean = false,
     val description: String = "",
     val color: String = "#FF0000",
-)
+    val startDate: LocalDate? = null
+) {
+    /**
+     * Check if this holiday is currently active based on its startDate
+     * @return true if the holiday has no startDate or if the current date is on or after the startDate
+     */
+    fun isActive(currentDate: LocalDate = CalendarUtils.getCurrentDate()): Boolean {
+        return startDate?.let { currentDate >= it } ?: true
+    }
+}
 
 class HolidayDataLoader(private val context: Context) {
 
@@ -93,13 +103,22 @@ class HolidayDataLoader(private val context: Context) {
             holidayData?.let { data ->
                 // Add solar holidays
                 data.holidays.solar.forEach { solarHoliday ->
+                    val startDate = solarHoliday.startDate?.let {
+                        try {
+                            LocalDate.parse(it)
+                        } catch (e: Exception) {
+                            null
+                        }
+                    }
+                    
                     holidays.add(
                         HolidayInfo(
                             name = solarHoliday.getLocalizedName(currentLanguage),
                             date = LocalDate(year, solarHoliday.month, solarHoliday.day),
                             isLunar = false,
                             description = solarHoliday.getLocalizedDescription(currentLanguage),
-                            color = solarHoliday.color
+                            color = solarHoliday.color,
+                            startDate = startDate
                         )
                     )
                 }
@@ -113,13 +132,22 @@ class HolidayDataLoader(private val context: Context) {
                         false
                     )
 
+                    val startDate = lunarHoliday.startDate?.let {
+                        try {
+                            LocalDate.parse(it)
+                        } catch (e: Exception) {
+                            null
+                        }
+                    }
+
                     holidays.add(
                         HolidayInfo(
                             name = lunarHoliday.getLocalizedName(currentLanguage),
                             date = LocalDate(lunarDate.third, lunarDate.second, lunarDate.first),
                             isLunar = true,
                             description = lunarHoliday.getLocalizedDescription(currentLanguage),
-                            color = lunarHoliday.color
+                            color = lunarHoliday.color,
+                            startDate = startDate
                         )
                     )
                 }

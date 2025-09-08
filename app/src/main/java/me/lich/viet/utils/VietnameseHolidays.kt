@@ -52,6 +52,16 @@ object VietnameseHolidays {
     fun isHoliday(date: LocalDate): HolidayInfo? {
         // Use preloaded data only - no hardcoded fallback
         val holidays = getAllHolidays(date.year)
-        return holidays.find { it.date == date }
+        return holidays.find { it.date == date && it.isActive(date) }
+    }
+    
+    /**
+     * Get all active holidays for a specific date
+     * @param date The date to check for holidays
+     * @return List of active holidays for the given date
+     */
+    fun getActiveHolidays(date: LocalDate): List<HolidayInfo> {
+        val holidays = getAllHolidays(date.year)
+        return holidays.filter { it.date == date && it.isActive(date) }
     }
 }

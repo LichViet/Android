@@ -23,7 +23,8 @@ data class HolidayData(
     val month: Int,
     val day: Int,
     val description: String = "",
-    val color: String = "#FF0000"
+    val color: String = "#FF0000",
+    val startDate: String? = null
 )
 
 // Extension functions to get localized content - always return Vietnamese

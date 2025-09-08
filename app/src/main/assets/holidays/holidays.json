@@ -9,7 +9,8 @@
         "month": 1,
         "day": 1,
         "description": "Ngày đầu tiên của năm mới theo Dương lịch",
-        "color": "#FF0000"
+        "color": "#FF0000",
+        "startDate": "2025-01-01"
       },
       {
         "id": "reunification_day",
@@ -25,7 +26,8 @@
         "month": 5,
         "day": 1,
         "description": "Ngày tôn vinh người lao động trên toàn thế giới",
-        "color": "#FF0000"
+        "color": "#FF0000",
+        "startDate": "1975-05-01"
       },
       {
         "id": "war_invalids_and_martyrs_day",
@@ -41,7 +43,8 @@
         "month": 9,
         "day": 2,
         "description": "Ngày Quốc khánh nước Cộng hòa Xã hội chủ nghĩa Việt Nam",
-        "color": "#FF0000"
+        "color": "#FF0000",
+        "startDate": "1945-09-02"
       },
       {
         "id": "vietnamese_womens_day",
@@ -65,7 +68,8 @@
         "month": 12,
         "day": 22,
         "description": "Ngày thành lập Quân đội Nhân dân Việt Nam và Ngày hội Quốc phòng toàn dân",
-        "color": "#FFA500"
+        "color": "#FFA500",
+        "startDate": "1944-12-22"
       }
     ],
     "lunar": [
