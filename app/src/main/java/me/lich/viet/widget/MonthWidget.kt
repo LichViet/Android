@@ -4,14 +4,12 @@ package me.lich.viet.widget
 
 import android.content.Context
 import android.content.Intent
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
-import androidx.glance.GlanceTheme
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
@@ -24,7 +22,6 @@ import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.appwidget.updateAll
 import androidx.glance.background
-import androidx.glance.color.ColorProvider
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
@@ -55,8 +52,8 @@ import me.lich.viet.data.Language
 import me.lich.viet.utils.CalendarUtils
 import me.lich.viet.utils.DateFormatter
 import me.lich.viet.utils.LocaleManager
-import me.lich.viet.utils.YearMonthDay
 import me.lich.viet.utils.WidgetFormatHelper
+import me.lich.viet.utils.YearMonthDay
 import kotlin.time.Clock
 
 class MonthWidget : GlanceAppWidget() {
@@ -273,9 +270,8 @@ class MonthWidgetReceiver : GlanceAppWidgetReceiver() {
                 try {
                     // Update all instances of this widget type using Glance's updateAll method
                     MonthWidget().updateAll(context)
-                    Log.d("MonthWidget", "Widget updated due to: ${intent.action}")
                 } catch (e: Exception) {
-                    Log.e("MonthWidgetReceiver", "Failed to update MonthWidgets", e)
+                    // Silently ignore widget update errors in production
                 }
             }
         }

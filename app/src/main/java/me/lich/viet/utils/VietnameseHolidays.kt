@@ -26,6 +26,11 @@ object VietnameseHolidays {
         val currentYear =
             Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.year
         preloadYear(currentYear)
+        
+        // Preload adjacent years for better navigation performance
+        preloadScope.launch {
+            dataLoader?.preloadAdjacentYears(currentYear)
+        }
     }
 
     fun preloadYear(year: Int) {

@@ -12,16 +12,12 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import me.lich.viet.R
 import me.lich.viet.widget.DateWidget
-import me.lich.viet.widget.DateWidgetReceiver
 import me.lich.viet.widget.MonthWidget
-import me.lich.viet.widget.MonthWidgetReceiver
-import me.lich.viet.widget.THEME_MODE_KEY
-import me.lich.viet.widget.THEME_UPDATE_TIMESTAMP_KEY
 import me.lich.viet.widget.WeekWidget
-import me.lich.viet.widget.WeekWidgetReceiver
 
 enum class Language(val code: String, val displayName: String, val nativeName: String) {
     VIETNAMESE("vi", "Vietnamese", "Tiếng Việt")
@@ -181,17 +177,23 @@ class SettingsDataStore(private val context: Context) {
         }
 
     suspend fun setLanguage(language: Language) {
+        // Only update if value has changed
+        val currentLanguage = this.language.first()
+        if (currentLanguage == language) return
+        
         context.settingsDataStore.edit { preferences ->
             preferences[LANGUAGE] = language.code
         }
-        // Also save to SharedPreferences for app initialization
+        // Also save to SharedPreferences for app initialization - only if needed
         val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
-        prefs.edit().putString("language", language.code).apply()
+        if (prefs.getString("language", null) != language.code) {
+            prefs.edit().putString("language", language.code).apply()
+        }
 
         // Clear holiday cache to reload with new language
         HolidayDataLoader.getInstance(context).clearLanguageCache()
 
-        // Refresh all widgets to update their language and wait for completion
+        // Refresh all widgets to update their language
         refreshAllWidgets()
     }
 
@@ -226,50 +228,6 @@ class SettingsDataStore(private val context: Context) {
             }
         }
     }
-    
-    private suspend fun updateAllWidgetStates(themeMode: ThemeMode) {
-        // Update widget states to force recomposition
-        kotlinx.coroutines.withContext(Dispatchers.IO) {
-            val currentTime = System.currentTimeMillis().toString()
-            
-            try {
-                // Update all widget states using Glance's updateAll method
-                DateWidget().updateAll(context)
-                MonthWidget().updateAll(context)
-                WeekWidget().updateAll(context)
-                
-                Log.d("SettingsDataStore", "Updated all widget states")
-                
-            } catch (e: Exception) {
-                Log.e("SettingsDataStore", "Failed to update widget states", e)
-            }
-        }
-    }
-    
-    private suspend fun refreshAllWidgetsRobust() {
-        // Try multiple approaches to force widget updates
-        kotlinx.coroutines.withContext(Dispatchers.IO) {
-            
-            // Approach 1: Standard Glance updateAll
-            try {
-                Log.d("SettingsDataStore", "Approach 1: Standard Glance updateAll")
-                DateWidget().updateAll(context)
-                MonthWidget().updateAll(context)
-                WeekWidget().updateAll(context)
-            } catch (e: Exception) {
-                Log.w("SettingsDataStore", "Approach 1 failed", e)
-            }
-            
-            // Approach 2: Send configuration change broadcast
-            try {
-                Log.d("SettingsDataStore", "Approach 2: Configuration change broadcast")
-                val configIntent = Intent(Intent.ACTION_CONFIGURATION_CHANGED)
-                context.sendBroadcast(configIntent)
-            } catch (e: Exception) {
-                Log.w("SettingsDataStore", "Approach 2 failed", e)
-            }
-        }
-    }
 
     suspend fun refreshWidgetsOnAppStart() {
         // Refresh widgets on app start to ensure they use the current language
@@ -277,85 +235,117 @@ class SettingsDataStore(private val context: Context) {
     }
 
     suspend fun setFirstDayOfWeek(firstDayOfWeek: FirstDayOfWeek) {
+        // Only update if value has changed
+        val currentFirstDay = this.firstDayOfWeek.first()
+        if (currentFirstDay == firstDayOfWeek) return
+        
         context.settingsDataStore.edit { preferences ->
             preferences[FIRST_DAY_OF_WEEK] = firstDayOfWeek.value
         }
-        
-        // Also save to SharedPreferences for widget access
+
+        // Also save to SharedPreferences for widget access - only if needed
         val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
-        prefs.edit().putString("first_day_of_week", firstDayOfWeek.value).apply()
+        if (prefs.getString("first_day_of_week", null) != firstDayOfWeek.value) {
+            prefs.edit().putString("first_day_of_week", firstDayOfWeek.value).apply()
+        }
 
         // Refresh widgets when first day of week changes
         refreshAllWidgets()
     }
 
     suspend fun setMonthYearFormat(format: MonthYearFormat) {
+        // Only update if value has changed
+        val currentFormat = this.monthYearFormat.first()
+        if (currentFormat == format) return
+        
         context.settingsDataStore.edit { preferences ->
             preferences[MONTH_YEAR_FORMAT] = format.value
         }
-        
-        // Also save to SharedPreferences for widget access
+
+        // Also save to SharedPreferences for widget access - only if needed
         val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
-        prefs.edit().putString("month_year_format", format.value).apply()
+        if (prefs.getString("month_year_format", null) != format.value) {
+            prefs.edit().putString("month_year_format", format.value).apply()
+        }
         
         // Refresh widgets when format changes
         refreshAllWidgets()
     }
 
     suspend fun setDayMonthYearFormat(format: DayMonthYearFormat) {
+        // Only update if value has changed
+        val currentFormat = this.dayMonthYearFormat.first()
+        if (currentFormat == format) return
+        
         context.settingsDataStore.edit { preferences ->
             preferences[DAY_MONTH_YEAR_FORMAT] = format.value
         }
-        
-        // Also save to SharedPreferences for widget access
+
+        // Also save to SharedPreferences for widget access - only if needed
         val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
-        prefs.edit().putString("day_month_year_format", format.value).apply()
+        if (prefs.getString("day_month_year_format", null) != format.value) {
+            prefs.edit().putString("day_month_year_format", format.value).apply()
+        }
         
         // Refresh widgets when format changes
         refreshAllWidgets()
     }
 
     suspend fun setDayMonthFormat(format: DayMonthFormat) {
+        // Only update if value has changed
+        val currentFormat = this.dayMonthFormat.first()
+        if (currentFormat == format) return
+        
         context.settingsDataStore.edit { preferences ->
             preferences[DAY_MONTH_FORMAT] = format.value
         }
-        
-        // Also save to SharedPreferences for widget access
+
+        // Also save to SharedPreferences for widget access - only if needed
         val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
-        prefs.edit().putString("day_month_format", format.value).apply()
+        if (prefs.getString("day_month_format", null) != format.value) {
+            prefs.edit().putString("day_month_format", format.value).apply()
+        }
         
         // Refresh widgets when format changes
         refreshAllWidgets()
     }
 
     suspend fun setAddLeadingZero(addLeadingZero: Boolean) {
+        // Only update if value has changed
+        val currentSetting = this.addLeadingZero.first()
+        if (currentSetting == addLeadingZero) return
+        
         context.settingsDataStore.edit { preferences ->
             preferences[ADD_LEADING_ZERO] = addLeadingZero
         }
-        
-        // Also save to SharedPreferences for widget access
+
+        // Also save to SharedPreferences for widget access - only if needed
         val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
-        prefs.edit().putBoolean("add_leading_zero", addLeadingZero).apply()
+        if (prefs.getBoolean("add_leading_zero", true) != addLeadingZero) {
+            prefs.edit().putBoolean("add_leading_zero", addLeadingZero).apply()
+        }
         
         // Refresh widgets when format changes
         refreshAllWidgets()
     }
 
     suspend fun setThemeMode(themeMode: ThemeMode) {
+        // Only update if value has changed
+        val currentTheme = this.themeMode.first()
+        if (currentTheme == themeMode) return
+        
         Log.d("SettingsDataStore", "Setting theme mode to: ${themeMode.value}")
         
         context.settingsDataStore.edit { preferences ->
             preferences[THEME_MODE] = themeMode.value
         }
-        
-        // Also save to SharedPreferences for widget access - use commit() for synchronous write
-        val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
-        val success = prefs.edit().putString("theme_mode", themeMode.value).commit()
-        Log.d("SettingsDataStore", "SharedPreferences write success: $success")
 
-        // CRITICAL: Update widget states first to force recomposition
-        Log.d("SettingsDataStore", "Updating widget states to force recomposition")
-        updateAllWidgetStates(themeMode)
+        // Also save to SharedPreferences for widget access - only if needed
+        val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+        if (prefs.getString("theme_mode", null) != themeMode.value) {
+            prefs.edit().putString("theme_mode", themeMode.value).apply()
+            Log.d("SettingsDataStore", "SharedPreferences updated with new theme mode")
+        }
 
         // Send broadcast to notify widgets of theme change
         val intent = Intent(ACTION_THEME_CHANGED)
@@ -363,10 +353,7 @@ class SettingsDataStore(private val context: Context) {
         context.sendBroadcast(intent)
         Log.d("SettingsDataStore", "Sent theme change broadcast")
 
-        // Add small delay to ensure all operations complete
-        kotlinx.coroutines.delay(100)
-
-        // Try multiple approaches to refresh widgets
-        refreshAllWidgetsRobust()
+        // Refresh widgets
+        refreshAllWidgets()
     }
 }

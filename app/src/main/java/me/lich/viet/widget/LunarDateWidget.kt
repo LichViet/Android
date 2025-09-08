@@ -740,9 +740,8 @@ class LunarDateWidgetReceiver : GlanceAppWidgetReceiver() {
                 try {
                     // Update all instances of this widget type using Glance's updateAll method
                     LunarDateWidget().updateAll(context)
-                    Log.d("LunarDateWidget", "Widget updated due to: ${intent.action}")
                 } catch (e: Exception) {
-                    Log.e("LunarDateWidget", "Failed to update widget", e)
+                    // Silently ignore widget update errors in production
                 }
             }
         }

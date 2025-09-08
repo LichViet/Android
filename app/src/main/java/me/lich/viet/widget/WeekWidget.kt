@@ -3,13 +3,11 @@
 package me.lich.viet.widget
 
 import android.content.Context
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
-import androidx.glance.GlanceTheme
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
@@ -41,10 +39,8 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
-import me.lich.viet.R
 import me.lich.viet.data.FirstDayOfWeek
 import me.lich.viet.data.Language
 import me.lich.viet.utils.CalendarUtils
@@ -239,9 +235,8 @@ class WeekWidgetReceiver : GlanceAppWidgetReceiver() {
                 try {
                     // Update all instances of this widget type using Glance's updateAll method
                     WeekWidget().updateAll(context)
-                    Log.d("WeekWidget", "Widget updated due to: ${intent.action}")
                 } catch (e: Exception) {
-                    Log.e("WeekWidgetReceiver", "Failed to update WeekWidgets", e)
+                    // Silently ignore widget update errors in production
                 }
             }
         }

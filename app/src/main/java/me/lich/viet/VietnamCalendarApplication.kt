@@ -9,7 +9,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import me.lich.viet.data.Language
 import me.lich.viet.data.SettingsDataStore
 import me.lich.viet.utils.LocaleManager
@@ -22,7 +21,7 @@ class VietnamCalendarApplication : Application(), Configuration.Provider {
         // Initialize default language in SharedPreferences if not set
         initializeDefaultLanguage()
 
-        // Initialize locale from saved preference
+        // Initialize locale from saved preference asynchronously
         initializeLocale()
 
         // Initialize WorkManager for Glance widgets
@@ -67,8 +66,9 @@ class VietnamCalendarApplication : Application(), Configuration.Provider {
     }
 
     private fun initializeLocale() {
-        val settingsDataStore = SettingsDataStore(this)
-        runBlocking {
+        // Initialize locale asynchronously to avoid blocking main thread
+        CoroutineScope(Dispatchers.IO).launch {
+            val settingsDataStore = SettingsDataStore(this@VietnamCalendarApplication)
             val language = settingsDataStore.language.first()
             LocaleManager.setLocale(this@VietnamCalendarApplication, language)
         }

@@ -1,6 +1,6 @@
 package me.lich.viet.utils
 
-import kotlin.math.*
+import android.util.LruCache
 
 data class LunarDate(
     val day: Int,
@@ -41,6 +41,13 @@ object LunarCalendarConverter {
         "110100101100", "001101001011", "110011010010", 
         "101100110100", "001011001101", "010010110011"
     )
+
+    // Cache for Can Chi calculations (limit to 1000 entries)
+    private val canChiCache = object : LruCache<Int, CanChiInfo>(1000) {
+        override fun sizeOf(key: Int, value: CanChiInfo): Int {
+            return 1
+        }
+    }
     
     // Year codes for lunar calendar calculations (from lunar-date constants)
     private val C20 = arrayOf(
@@ -286,20 +293,29 @@ object LunarCalendarConverter {
      * Get Can Chi information for a lunar date
      */
     private fun getCanChiInfo(lunarYear: Int, lunarMonth: Int, lunarDay: Int, jd: Int, isLeapMonth: Boolean): CanChiInfo {
-        // Year Can Chi
-        val yearCanChi = CAN[(lunarYear + 6) % 10] + " " + CHI[(lunarYear + 8) % 12]
-        
-        // Month Can Chi
-        val monthCanChi = CAN[(lunarYear * 12 + lunarMonth + 3) % 10] + " " + CHI[(lunarMonth + 1) % 12] +
-                if (isLeapMonth) " (nhuận)" else ""
-        
-        // Day Can Chi
-        val dayCanChi = CAN[(jd + 9) % 10] + " " + CHI[(jd + 1) % 12]
-        
-        // Hour Can Chi (defaults to current hour, can be customized)
-        val hourCanChi = getHourCanChi(jd, 0) // Default to 0 hour
-        
-        return CanChiInfo(yearCanChi, monthCanChi, dayCanChi, hourCanChi)
+        // Create a cache key from the parameters
+        val cacheKey =
+            lunarYear * 1000000 + lunarMonth * 10000 + lunarDay * 100 + (if (isLeapMonth) 1 else 0)
+
+        return canChiCache.get(cacheKey) ?: run {
+            // Year Can Chi
+            val yearCanChi = CAN[(lunarYear + 6) % 10] + " " + CHI[(lunarYear + 8) % 12]
+
+            // Month Can Chi
+            val monthCanChi =
+                CAN[(lunarYear * 12 + lunarMonth + 3) % 10] + " " + CHI[(lunarMonth + 1) % 12] +
+                        if (isLeapMonth) " (nhuận)" else ""
+
+            // Day Can Chi
+            val dayCanChi = CAN[(jd + 9) % 10] + " " + CHI[(jd + 1) % 12]
+
+            // Hour Can Chi (defaults to current hour, can be customized)
+            val hourCanChi = getHourCanChi(jd, 0) // Default to 0 hour
+
+            val result = CanChiInfo(yearCanChi, monthCanChi, dayCanChi, hourCanChi)
+            canChiCache.put(cacheKey, result)
+            result
+        }
     }
     
     /**
@@ -320,32 +336,54 @@ object LunarCalendarConverter {
         
         return CAN[hourCanIndex] + " " + CHI[hourIndex]
     }
+
+    // Cache for zodiac animals (limit to 200 entries)
+    private val zodiacCache = object : LruCache<Int, String>(200) {
+        override fun sizeOf(key: Int, value: String): Int {
+            return 1
+        }
+    }
     
     /**
      * Get zodiac animal for a lunar year
      */
     fun getZodiacAnimal(lunarYear: Int): String {
-        return ZODIAC_ANIMALS[(lunarYear + 8) % 12]
+        return zodiacCache.get(lunarYear) ?: run {
+            val result = ZODIAC_ANIMALS[(lunarYear + 8) % 12]
+            zodiacCache.put(lunarYear, result)
+            result
+        }
+    }
+
+    // Cache for lucky hours (limit to 1000 entries)
+    private val luckyHoursCache = object : LruCache<Int, List<Pair<String, IntRange>>>(1000) {
+        override fun sizeOf(key: Int, value: List<Pair<String, IntRange>>): Int {
+            return 1
+        }
     }
     
     /**
      * Get lucky hours for a specific day
      */
     fun getLuckyHours(jd: Int): List<Pair<String, IntRange>> {
-        val chiOfDay = (jd + 1) % 12
-        val gioHD = LUCKY_HOURS[chiOfDay % 6]
-        val luckyHours = mutableListOf<Pair<String, IntRange>>()
-        
-        for (i in 0 until 12) {
-            if (gioHD[i] == '1') {
-                val hourName = CHI[i]
-                val startHour = (i * 2 + 23) % 24
-                val endHour = (i * 2 + 1) % 24
-                luckyHours.add(Pair(hourName, startHour..endHour))
+        return luckyHoursCache.get(jd) ?: run {
+            val chiOfDay = (jd + 1) % 12
+            val gioHD = LUCKY_HOURS[chiOfDay % 6]
+            val luckyHours = mutableListOf<Pair<String, IntRange>>()
+
+            for (i in 0 until 12) {
+                if (gioHD[i] == '1') {
+                    val hourName = CHI[i]
+                    val startHour = (i * 2 + 23) % 24
+                    val endHour = (i * 2 + 1) % 24
+                    luckyHours.add(Pair(hourName, startHour..endHour))
+                }
             }
+
+            val result = luckyHours.toList()
+            luckyHoursCache.put(jd, result)
+            result
         }
-        
-        return luckyHours
     }
     
 

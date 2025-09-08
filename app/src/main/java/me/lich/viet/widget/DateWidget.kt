@@ -10,7 +10,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
-import androidx.glance.GlanceTheme
 import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
@@ -44,8 +43,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import me.lich.viet.R
-import me.lich.viet.data.Language
 import me.lich.viet.data.HolidayInfo
+import me.lich.viet.data.Language
 import me.lich.viet.utils.CalendarUtils
 import me.lich.viet.utils.DateFormatter
 import me.lich.viet.utils.LocaleManager
@@ -576,9 +575,8 @@ class DateWidgetReceiver : GlanceAppWidgetReceiver() {
                 try {
                     // Update all instances of this widget type using Glance's updateAll method
                     DateWidget().updateAll(context)
-                    android.util.Log.d("DateWidget", "Widget updated due to: ${intent.action}")
                 } catch (e: Exception) {
-                    android.util.Log.e("DateWidget", "Failed to update widget", e)
+                    // Silently ignore widget update errors in production
                 }
             }
         }
